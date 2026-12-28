@@ -1,4 +1,4 @@
-# Markdown Reading
+# Markdown Comfort
 
 A reading-first configuration for Visual Studio Code, designed for reviewing Markdown specifications, documentation, and AI-generated plans without changing the way source code is displayed.
 
@@ -14,10 +14,10 @@ The fonts are resolved from your system. Sitka Text, Corbel, and Candara are inc
 
 ## Installation
 
-Once published, install **Markdown Reading** from the VS Code Extensions view or run:
+Once published, install **Markdown Comfort** from the VS Code Extensions view or run:
 
 ```sh
-code --install-extension nico-ledesma.markdown-reading
+code --install-extension nico-ledesma.markdown-comfort
 ```
 
 Open any Markdown file to use the source-editor settings. Press `Ctrl+Shift+V` (Windows/Linux) or `Cmd+Shift+V` (macOS) to open the built-in Markdown preview.
@@ -47,7 +47,7 @@ To build and test a VSIX locally (Node.js 22+):
 
 ```sh
 npx --yes @vscode/vsce@4.1.1 package --no-dependencies
-code --install-extension markdown-reading-1.0.0.vsix
+code --install-extension markdown-comfort-1.0.0.vsix
 ```
 
 Reload VS Code after installing. Try a Markdown file in the normal source editor and the built-in preview, and verify that your non-Markdown files remain unchanged.
@@ -62,7 +62,7 @@ Under the publisher's **Trusted Publishing** settings, create a policy with:
 
 | Field | Value |
 | --- | --- |
-| Policy name | Markdown Reading |
+| Policy name | Markdown Reading (existing policy), or any descriptive name |
 | Repository owner | `nico-ledesma` |
 | Repository | `vscode-markdown-reading` |
 | Workflow | `publish.yml` |

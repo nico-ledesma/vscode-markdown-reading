@@ -1,0 +1,43 @@
+{
+    "name": "markdown-reading",
+    "displayName": "Markdown Reading",
+    "description": "A comfortable, distraction-free reading experience for Markdown source files and previews.",
+    "version": "1.0.0",
+    "publisher": "nico-ledesma",
+    "license": "MIT",
+    "engines": {
+        "vscode": "^1.96.0"
+    },
+    "categories": ["Other"],
+    "keywords": ["markdown", "reading", "documentation", "typography", "preview"],
+    "icon": "icon.png",
+    "galleryBanner": {
+        "color": "#F5F1E7",
+        "theme": "light"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/nico-ledesma/vscode-markdown-reading.git"
+    },
+    "bugs": {
+        "url": "https://github.com/nico-ledesma/vscode-markdown-reading/issues"
+    },
+    "contributes": {
+        "configurationDefaults": {
+            "[markdown]": {
+                "editor.fontSize": 17,
+                "editor.lineHeight": 1.7,
+                "editor.wordWrap": "wordWrapColumn",
+                "editor.wordWrapColumn": 120,
+                "editor.minimap.enabled": false,
+                "editor.renderLineHighlight": "none",
+                "editor.lineNumbers": "off",
+                "editor.fontFamily": "'Sitka Text', Corbel, Candara, sans-serif"
+            },
+            "markdown.preview.fontSize": 17,
+            "markdown.preview.lineHeight": 1.7,
+            "markdown.preview.fontFamily": "'Sitka Text', Corbel, Candara, sans-serif"
+        },
+        "markdown.previewStyles": ["./markdown-preview.css"]
+    }
+}

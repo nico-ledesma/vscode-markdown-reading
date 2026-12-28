@@ -46,7 +46,7 @@ This extension is entirely declarative. Make changes in `package.json` and `mark
 To build and test a VSIX locally (Node.js 22+):
 
 ```sh
-npx --yes @vscode/vsce@4.0.0 package --no-dependencies
+npx --yes @vscode/vsce@4.1.1 package --no-dependencies
 code --install-extension markdown-reading-1.0.0.vsix
 ```
 

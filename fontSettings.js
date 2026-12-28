@@ -3,6 +3,12 @@ const FONT_FAMILIES = Object.freeze({
     'sans-serif': "Corbel, Candara, 'Segoe UI', sans-serif"
 });
 
+// Approximate an 800px wrap width at 17px using Windows font measurements.
+const WRAP_COLUMNS = Object.freeze({
+    serif: 78,
+    'sans-serif': 89
+});
+
 async function synchronizeFontSettings(vscode, context) {
     const preference = vscode.workspace.getConfiguration('markdownComfort').inspect('fontStyle');
 
@@ -20,6 +26,7 @@ async function synchronizeScope(vscode, state, target, style, scope) {
 
     await synchronizeSetting({
         config: editor,
+        key: 'fontFamily',
         target,
         state,
         stateKey: 'managedEditorFont',
@@ -30,6 +37,7 @@ async function synchronizeScope(vscode, state, target, style, scope) {
 
     await synchronizeSetting({
         config: preview,
+        key: 'fontFamily',
         target,
         state,
         stateKey: 'managedPreviewFont',
@@ -37,10 +45,21 @@ async function synchronizeScope(vscode, state, target, style, scope) {
         languageOverride: false,
         desired
     });
+
+    await synchronizeSetting({
+        config: editor,
+        key: 'wordWrapColumn',
+        target,
+        state,
+        stateKey: 'managedWrapColumn',
+        inspectionKey: `${scope}LanguageValue`,
+        languageOverride: true,
+        desired: Object.hasOwn(WRAP_COLUMNS, style) ? WRAP_COLUMNS[style] : undefined,
+        preserveExplicit: true
+    });
 }
 
-async function synchronizeSetting({ config, target, state, stateKey, inspectionKey, languageOverride, desired }) {
-    const key = 'fontFamily';
+async function synchronizeSetting({ config, key, target, state, stateKey, inspectionKey, languageOverride, desired, preserveExplicit = false }) {
     const inspection = config.inspect(key);
 
     if (!inspection) {
@@ -63,6 +82,14 @@ async function synchronizeSetting({ config, target, state, stateKey, inspectionK
         return;
     }
 
+    if (preserveExplicit && current !== undefined && !ownsCurrentValue) {
+        if (managed) {
+            await state.update(stateKey, undefined);
+        }
+
+        return;
+    }
+
     if (current === desired) {
         if (managed && !ownsCurrentValue) {
             await state.update(stateKey, undefined);
@@ -77,4 +104,4 @@ async function synchronizeSetting({ config, target, state, stateKey, inspectionK
     await state.update(stateKey, { originalValue, appliedValue: desired });
 }
 
-module.exports = { FONT_FAMILIES, synchronizeFontSettings };
+module.exports = { FONT_FAMILIES, WRAP_COLUMNS, synchronizeFontSettings };

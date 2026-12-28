@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const manifest = require('../package.json');
-const { FONT_FAMILIES, synchronizeFontSettings } = require('../fontSettings');
+const { FONT_FAMILIES, WRAP_COLUMNS, synchronizeFontSettings } = require('../fontSettings');
 
 function createState() {
     const values = new Map();
@@ -18,7 +18,7 @@ function createState() {
     };
 }
 
-function createHarness({ preference = {}, editor = {}, preview = {}, hasWorkspace = true } = {}) {
+function createHarness({ preference = {}, editor = {}, preview = {}, wrap = {}, hasWorkspace = true } = {}) {
     const writes = [];
     const scopes = { global: 1, workspace: 2 };
 
@@ -32,19 +32,22 @@ function createHarness({ preference = {}, editor = {}, preview = {}, hasWorkspac
                 }
 
                 const isEditor = section === 'editor';
-                const settings = isEditor ? editor : preview;
+                const settingsFor = key => {
+                    if (isEditor && key === 'wordWrapColumn') {
+                        return wrap;
+                    }
+                    assert.equal(key, 'fontFamily');
+                    return isEditor ? editor : preview;
+                };
 
                 if (isEditor) {
                     assert.deepEqual(resourceScope, { languageId: 'markdown' });
                 }
 
                 return {
-                    inspect: key => {
-                        assert.equal(key, 'fontFamily');
-                        return { ...settings };
-                    },
+                    inspect: key => ({ ...settingsFor(key) }),
                     async update(key, value, target, overrideInLanguage) {
-                        assert.equal(key, 'fontFamily');
+                        const settings = settingsFor(key);
                         assert.equal(overrideInLanguage, isEditor);
                         const scope = target === scopes.global ? 'global' : 'workspace';
                         const inspectionKey = `${scope}${isEditor ? 'Language' : ''}Value`;
@@ -55,7 +58,7 @@ function createHarness({ preference = {}, editor = {}, preview = {}, hasWorkspac
                             settings[inspectionKey] = value;
                         }
 
-                        writes.push({ section, scope, value, overrideInLanguage });
+                        writes.push({ section, key, scope, value, overrideInLanguage });
                     }
                 };
             }
@@ -67,6 +70,7 @@ function createHarness({ preference = {}, editor = {}, preview = {}, hasWorkspac
     return {
         editor,
         preview,
+        wrap,
         preference,
         writes,
         async synchronize() {
@@ -80,6 +84,9 @@ test('serif is the declarative default for both editor and preview', async () =>
     assert.equal(config.configuration.properties['markdownComfort.fontStyle'].default, 'serif');
     assert.equal(config.configurationDefaults['[markdown]']['editor.fontFamily'], FONT_FAMILIES.serif);
     assert.equal(config.configurationDefaults['markdown.preview.fontFamily'], FONT_FAMILIES.serif);
+    assert.equal(config.configurationDefaults['[markdown]']['editor.wordWrapColumn'], WRAP_COLUMNS.serif);
+    assert.equal(config.configurationDefaults['[markdown]']['editor.wordWrap'], 'bounded');
+    assert.equal(config.configurationDefaults['[markdown]']['editor.wrappingStrategy'], 'advanced');
 
     const harness = createHarness({ editor: { globalLanguageValue: 'Custom font' } });
     await harness.synchronize();
@@ -96,10 +103,11 @@ test('a user-level sans-serif preference updates only user-level Markdown settin
     assert.equal(harness.preview.globalValue, FONT_FAMILIES['sans-serif']);
     assert.ok(harness.writes.every(write => write.scope === 'global'));
     assert.ok(harness.editor.globalLanguageValue.startsWith('Corbel'));
-    assert.equal(harness.writes.length, 2);
+    assert.equal(harness.wrap.globalLanguageValue, WRAP_COLUMNS['sans-serif']);
+    assert.equal(harness.writes.length, 3);
 
     await harness.synchronize();
-    assert.equal(harness.writes.length, 2, 'repeated activation must not rewrite settings');
+    assert.equal(harness.writes.length, 3, 'repeated activation must not rewrite settings');
 });
 
 test('a workspace preference overrides the user preference without changing its scope', async () => {
@@ -110,6 +118,8 @@ test('a workspace preference overrides the user preference without changing its 
     assert.equal(harness.preview.globalValue, FONT_FAMILIES['sans-serif']);
     assert.equal(harness.editor.workspaceLanguageValue, FONT_FAMILIES.serif);
     assert.equal(harness.preview.workspaceValue, FONT_FAMILIES.serif);
+    assert.equal(harness.wrap.globalLanguageValue, WRAP_COLUMNS['sans-serif']);
+    assert.equal(harness.wrap.workspaceLanguageValue, WRAP_COLUMNS.serif);
 });
 
 test('resetting a workspace preference restores its prior font values', async () => {
@@ -126,6 +136,8 @@ test('resetting a workspace preference restores its prior font values', async ()
     assert.equal(harness.preview.workspaceValue, undefined);
     assert.equal(harness.editor.globalLanguageValue, FONT_FAMILIES.serif);
     assert.equal(harness.preview.globalValue, FONT_FAMILIES.serif);
+    assert.equal(harness.wrap.workspaceLanguageValue, undefined);
+    assert.equal(harness.wrap.globalLanguageValue, WRAP_COLUMNS.serif);
 });
 
 test('changing style and then resetting restores the original user settings', async () => {
@@ -139,11 +151,13 @@ test('changing style and then resetting restores the original user settings', as
     harness.preference.globalValue = 'serif';
     await harness.synchronize();
     assert.equal(harness.editor.globalLanguageValue, FONT_FAMILIES.serif);
+    assert.equal(harness.wrap.globalLanguageValue, WRAP_COLUMNS.serif);
 
     delete harness.preference.globalValue;
     await harness.synchronize();
     assert.equal(harness.editor.globalLanguageValue, 'Original editor font');
     assert.equal(harness.preview.globalValue, 'Original preview font');
+    assert.equal(harness.wrap.globalLanguageValue, undefined);
 });
 
 test('resetting does not erase an independently edited native font setting', async () => {
@@ -151,17 +165,51 @@ test('resetting does not erase an independently edited native font setting', asy
     await harness.synchronize();
 
     harness.editor.globalLanguageValue = 'New custom font';
+    harness.wrap.globalLanguageValue = 110;
     delete harness.preference.globalValue;
     await harness.synchronize();
 
     assert.equal(harness.editor.globalLanguageValue, 'New custom font');
     assert.equal(harness.preview.globalValue, undefined);
+    assert.equal(harness.wrap.globalLanguageValue, 110);
 });
 
 test('a window without an open workspace never writes workspace settings', async () => {
     const harness = createHarness({ preference: { globalValue: 'sans-serif' }, hasWorkspace: false });
     await harness.synchronize();
 
-    assert.equal(harness.writes.length, 2);
+    assert.equal(harness.writes.length, 3);
     assert.ok(harness.writes.every(write => write.scope === 'global'));
+});
+
+test('a user-specified wrap column is not overwritten when choosing a font style', async () => {
+    const harness = createHarness({
+        preference: { globalValue: 'sans-serif' },
+        wrap: { globalLanguageValue: 110 }
+    });
+    await harness.synchronize();
+    assert.equal(harness.wrap.globalLanguageValue, 110);
+    assert.equal(harness.writes.length, 2);
+    harness.preference.globalValue = 'serif';
+    await harness.synchronize();
+    assert.equal(harness.wrap.globalLanguageValue, 110);
+});
+
+test('a manually changed managed wrap column remains in place on subsequent synchronizations', async () => {
+    const harness = createHarness({ preference: { globalValue: 'sans-serif' } });
+    await harness.synchronize();
+    harness.wrap.globalLanguageValue = 105;
+    harness.preference.globalValue = 'serif';
+    await harness.synchronize();
+    assert.equal(harness.wrap.globalLanguageValue, 105);
+    delete harness.preference.globalValue;
+    await harness.synchronize();
+    assert.equal(harness.wrap.globalLanguageValue, 105);
+});
+
+test('the Markdown Editor is the declarative default for .md files but not diffs', () => {
+    const defaults = manifest.contributes.configurationDefaults;
+    assert.deepEqual(defaults['workbench.editorAssociations'], { '*.md': 'vscode.markdown.editor' });
+    assert.deepEqual(defaults['workbench.diffEditorAssociations'], { '*.md': 'default' });
+    assert.equal(defaults['workbench.editor.markdownDefaultEditorInAgentsWindow'], true);
 });

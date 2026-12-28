@@ -25,6 +25,8 @@ jobs:
             echo "Tag $GITHUB_REF_NAME does not match package version $version"
             exit 1
           fi
+      - name: Test font preference behavior
+        run: node --test
       - name: Package extension
         run: npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out markdown-comfort.vsix
       - name: Publish packaged extension

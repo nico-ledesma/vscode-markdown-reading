@@ -2,11 +2,17 @@
     "name": "markdown-comfort",
     "displayName": "Markdown Comfort",
     "description": "A comfortable, distraction-free reading experience for Markdown source files and previews.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "publisher": "nico-ledesma",
     "license": "MIT",
     "engines": {
         "vscode": "^1.96.0"
+    },
+    "main": "./extension.js",
+    "extensionKind": ["ui", "workspace"],
+    "activationEvents": ["onStartupFinished", "onLanguage:markdown"],
+    "scripts": {
+        "test": "node --test"
     },
     "categories": ["Other"],
     "keywords": ["markdown", "reading", "documentation", "typography", "preview"],
@@ -23,6 +29,22 @@
         "url": "https://github.com/nico-ledesma/vscode-markdown-reading/issues"
     },
     "contributes": {
+        "configuration": {
+            "title": "Markdown Comfort",
+            "properties": {
+                "markdownComfort.fontStyle": {
+                    "type": "string",
+                    "enum": ["serif", "sans-serif"],
+                    "enumDescriptions": [
+                        "Sitka Text with serif fallbacks.",
+                        "Corbel with sans-serif fallbacks."
+                    ],
+                    "default": "serif",
+                    "scope": "window",
+                    "markdownDescription": "Choose the font style for Markdown source and preview. An explicit preference updates both font settings at the same scope (user or workspace). Reset the preference to restore previous font settings that have not been changed independently."
+                }
+            }
+        },
         "configurationDefaults": {
             "[markdown]": {
                 "editor.fontSize": 17,
@@ -32,11 +54,11 @@
                 "editor.minimap.enabled": false,
                 "editor.renderLineHighlight": "none",
                 "editor.lineNumbers": "off",
-                "editor.fontFamily": "'Sitka Text', Corbel, Candara, sans-serif"
+                "editor.fontFamily": "'Sitka Text', Georgia, serif"
             },
             "markdown.preview.fontSize": 17,
             "markdown.preview.lineHeight": 1.7,
-            "markdown.preview.fontFamily": "'Sitka Text', Corbel, Candara, sans-serif"
+            "markdown.preview.fontFamily": "'Sitka Text', Georgia, serif"
         },
         "markdown.previewStyles": ["./markdown-preview.css"]
     }

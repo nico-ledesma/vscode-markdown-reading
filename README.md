@@ -4,14 +4,20 @@ A reading-first configuration for Visual Studio Code, designed for reviewing Mar
 
 ## Features
 
-- Comfortable typography for both Markdown source and rendered preview: 17px, 1.7 line height, and a choice of serif (Sitka Text) or sans-serif (Corbel).
-- Markdown source wraps at approximately 800px (78 columns for Sitka Text or 89 for Corbel at 17px), with proportional-font wrapping, line numbers, the minimap, and the current-line highlight disabled.
+- Markdown source and preview use 17px type, a 1.7 line height, and your choice of serif or sans-serif fonts.
+- Markdown source uses proportional-font wrapping at 80 columns for serif or 90 for sans-serif. Line numbers, the minimap, and the current-line highlight are disabled.
 - `.md` files open in VS Code's built-in Markdown Editor by default; Markdown diffs stay in the text editor.
 - A centered, 800px-wide preview with generous margins and paragraph spacing.
 - Monospace code in the preview, independent of the prose font.
 - No external runtime dependencies, network requests, or color-theme changes.
 
-The fonts are resolved from your system. Serif mode uses Sitka Text, then Georgia or the system serif font. Sans-serif mode uses Corbel, then Candara, Segoe UI, or the system sans-serif font. Code blocks fall back to the system monospace font when Cascadia Mono is unavailable.
+Markdown Comfort uses fonts installed on your system and tries these families in order:
+
+| Mode | Font order |
+| --- | --- |
+| Serif | Sitka Text, Georgia, Noto Serif, DejaVu Serif, system serif |
+| Sans-serif | Corbel, Candara, Segoe UI, Helvetica Neue, Noto Sans, DejaVu Sans, system sans-serif |
+| Preview code | Cascadia Mono, Menlo, DejaVu Sans Mono, system monospace |
 
 ## Installation
 
@@ -35,13 +41,13 @@ Search for **Markdown Comfort: Font Style** in the Settings UI, or add the follo
 }
 ```
 
-The default is `serif`. Choosing `sans-serif` uses Corbel in both the Markdown source editor and the built-in preview. Set the preference at the User level for all projects, or at the Workspace level for one project. The extension updates the corresponding native Markdown font settings and selects a matching source wrap column at that same scope, unless you have specified your own wrapping column.
+The default is `serif`. Choosing `sans-serif` applies the sans-serif font stack to both the Markdown source editor and the built-in preview. Set the preference at the User level for all projects, or at the Workspace level for one project. The extension updates the corresponding native Markdown font settings and selects a matching source wrap column at that same scope, unless you have specified your own wrapping column.
 
 If you have not set an explicit preference, Markdown Comfort will not rewrite your existing custom font or wrapping settings. An explicit preference is applied on startup and when that preference changes. Resetting it restores previous managed settings where they have not been independently changed. Reset the preference before uninstalling if you want those previous values restored.
 
 ### Reading width
 
-The source editor uses bounded, advanced word wrapping to approximate an 800px reading width at the default 17px font size. The columns are calibrated to Windows font metrics; the real width can vary with font size, fallback fonts, zoom and platform. Narrow editor panes wrap at the available width. The preview's 800px CSS maximum width is unchanged.
+The source editor uses bounded, advanced word wrapping. The same column defaults apply on Windows, macOS, and Linux. The actual width depends on the selected font, font size, and zoom. Narrow editor panes wrap at the available width. The preview has an 800px maximum width.
 
 ### Default editor
 

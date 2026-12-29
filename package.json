@@ -36,12 +36,12 @@
                     "type": "string",
                     "enum": ["serif", "sans-serif"],
                     "enumDescriptions": [
-                        "Sitka Text with serif fallbacks.",
-                        "Corbel with sans-serif fallbacks."
+                        "Prefer Sitka Text with cross-platform serif fallbacks.",
+                        "Prefer Corbel with cross-platform sans-serif fallbacks."
                     ],
                     "default": "serif",
                     "scope": "window",
-                    "markdownDescription": "Choose the font style for Markdown source and preview. An explicit preference updates both font settings and selects an approximate 800px source wrapping width at the same scope (user or workspace), unless you have set your own wrapping column. Reset the preference to restore previous managed settings that have not been changed independently."
+                    "markdownDescription": "Choose the font style for Markdown source and preview. An explicit preference updates both font settings and sets source wrapping to 80 columns for serif or 90 columns for sans-serif at the same scope (user or workspace), unless you have set your own wrapping column. Reset the preference to restore previous managed settings that have not been changed independently."
                 }
             }
         },
@@ -50,16 +50,16 @@
                 "editor.fontSize": 17,
                 "editor.lineHeight": 1.7,
                 "editor.wordWrap": "bounded",
-                "editor.wordWrapColumn": 78,
+                "editor.wordWrapColumn": 80,
                 "editor.wrappingStrategy": "advanced",
                 "editor.minimap.enabled": false,
                 "editor.renderLineHighlight": "none",
                 "editor.lineNumbers": "off",
-                "editor.fontFamily": "'Sitka Text', Georgia, serif"
+                "editor.fontFamily": "'Sitka Text', Georgia, 'Noto Serif', 'DejaVu Serif', serif"
             },
             "markdown.preview.fontSize": 17,
             "markdown.preview.lineHeight": 1.7,
-            "markdown.preview.fontFamily": "'Sitka Text', Georgia, serif",
+            "markdown.preview.fontFamily": "'Sitka Text', Georgia, 'Noto Serif', 'DejaVu Serif', serif",
             "workbench.editorAssociations": {
                 "*.md": "vscode.markdown.editor"
             },

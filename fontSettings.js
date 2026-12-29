@@ -1,12 +1,12 @@
 const FONT_FAMILIES = Object.freeze({
-    serif: "'Sitka Text', Georgia, serif",
-    'sans-serif': "Corbel, Candara, 'Segoe UI', sans-serif"
+    serif: "'Sitka Text', Georgia, 'Noto Serif', 'DejaVu Serif', serif",
+    'sans-serif': "Corbel, Candara, 'Segoe UI', 'Helvetica Neue', 'Noto Sans', 'DejaVu Sans', sans-serif"
 });
 
-// Approximate an 800px wrap width at 17px using Windows font measurements.
+// Use round column counts across platforms. Actual width depends on the font.
 const WRAP_COLUMNS = Object.freeze({
-    serif: 78,
-    'sans-serif': 89
+    serif: 80,
+    'sans-serif': 90
 });
 
 async function synchronizeFontSettings(vscode, context) {

@@ -14,5 +14,5 @@ h1, h2, h3 {
 }
 
 code, pre {
-    font-family: 'Cascadia Mono', monospace;
+    font-family: 'Cascadia Mono', Menlo, 'DejaVu Sans Mono', monospace;
 }

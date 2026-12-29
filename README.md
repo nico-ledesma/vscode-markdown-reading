@@ -17,7 +17,7 @@ Markdown Comfort uses fonts installed on your system and tries these families in
 | --- | --- |
 | Serif | Sitka Text, Georgia, Noto Serif, DejaVu Serif, system serif |
 | Sans-serif | Corbel, Candara, Segoe UI, Helvetica Neue, Noto Sans, DejaVu Sans, system sans-serif |
-| Preview code | Cascadia Mono, Menlo, DejaVu Sans Mono, system monospace |
+| Preview and chat code | Cascadia Mono, Menlo, DejaVu Sans Mono, system monospace |
 
 ## Installation
 
@@ -44,6 +44,18 @@ Search for **Markdown Comfort: Font Style** in the Settings UI, or add the follo
 The default is `serif`. Choosing `sans-serif` applies the sans-serif font stack to both the Markdown source editor and the built-in preview. Set the preference at the User level for all projects, or at the Workspace level for one project. The extension updates the corresponding native Markdown font settings and selects a matching source wrap column at that same scope, unless you have specified your own wrapping column.
 
 If you have not set an explicit preference, Markdown Comfort will not rewrite your existing custom font or wrapping settings. An explicit preference is applied on startup and when that preference changes. Resetting it restores previous managed settings where they have not been independently changed. Reset the preference before uninstalling if you want those previous values restored.
+
+### Copilot Chat typography
+
+Enable **Markdown Comfort: Apply to Chat** to use the same serif or sans-serif stack at 17px in the chat transcript and the preview's monospace stack in fenced code blocks.
+
+```json
+{
+    "markdownComfort.applyToChat": true
+}
+```
+
+Enable it in User settings to apply it across projects, or in Workspace settings to apply it in one project and follow that workspace's font style. Explicit `chat.fontFamily`, `chat.fontSize`, and `chat.editor.fontFamily` settings take precedence. Turning the option off or resetting it removes the values added at that scope. User-level styling still applies in workspaces that inherit it. Chat controls its own text spacing, reading width, and prompt input.
 
 ### Reading width
 

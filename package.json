@@ -42,6 +42,12 @@
                     "default": "serif",
                     "scope": "window",
                     "markdownDescription": "Choose the font style for Markdown source and preview. An explicit preference updates both font settings and sets source wrapping to 80 columns for serif or 90 columns for sans-serif at the same scope (user or workspace), unless you have set your own wrapping column. Reset the preference to restore previous managed settings that have not been changed independently."
+                },
+                "markdownComfort.applyToChat": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "window",
+                    "markdownDescription": "Use Markdown Comfort typography in VS Code Chat. Enable at User or Workspace scope to apply the selected prose font at 17px and the preview's monospace font stack for fenced code blocks. Explicit Chat settings take precedence. Turn this off at the same scope to remove the values Markdown Comfort applied there."
                 }
             }
         },

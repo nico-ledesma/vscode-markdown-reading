@@ -9,6 +9,12 @@ const WRAP_COLUMNS = Object.freeze({
     'sans-serif': 90
 });
 
+const CHAT_FONT_SETTINGS = Object.freeze({
+    fontFamily: FONT_FAMILIES.serif,
+    fontSize: 17,
+    'editor.fontFamily': "'Cascadia Mono', Menlo, 'DejaVu Sans Mono', monospace"
+});
+
 async function synchronizeFontSettings(vscode, context) {
     const preference = vscode.workspace.getConfiguration('markdownComfort').inspect('fontStyle');
 
@@ -59,6 +65,44 @@ async function synchronizeScope(vscode, state, target, style, scope) {
     });
 }
 
+async function synchronizeChatSettings(vscode, context) {
+    const settings = vscode.workspace.getConfiguration('markdownComfort');
+    const applyToChat = settings.inspect('applyToChat');
+    const style = settings.inspect('fontStyle');
+    const { Global, Workspace } = vscode.ConfigurationTarget;
+
+    await synchronizeChatScope(vscode, context.globalState, Global, 'global', applyToChat.globalValue, style.globalValue);
+
+    if (vscode.workspace.workspaceFolders?.length || vscode.workspace.workspaceFile) {
+        await synchronizeChatScope(
+            vscode, context.workspaceState, Workspace, 'workspace', applyToChat.workspaceValue,
+            style.workspaceValue ?? style.globalValue, context.globalState
+        );
+    }
+}
+
+async function synchronizeChatScope(vscode, state, target, scope, enabled, style, globalState) {
+    const chat = vscode.workspace.getConfiguration('chat');
+    const fontFamily = Object.hasOwn(FONT_FAMILIES, style) ? FONT_FAMILIES[style] : CHAT_FONT_SETTINGS.fontFamily;
+    for (const [key, value] of Object.entries({ ...CHAT_FONT_SETTINGS, fontFamily })) {
+        const stateKey = `chat.${key}`;
+        const userValue = globalState && chat.inspect(key)?.globalValue;
+        const hasCustomUserValue = userValue !== undefined && userValue !== globalState.get(stateKey)?.appliedValue;
+
+        await synchronizeSetting({
+            config: chat,
+            key,
+            target,
+            state,
+            stateKey,
+            inspectionKey: `${scope}Value`,
+            languageOverride: false,
+            desired: enabled === true && !hasCustomUserValue ? value : undefined,
+            preserveExplicit: true
+        });
+    }
+}
+
 async function synchronizeSetting({ config, key, target, state, stateKey, inspectionKey, languageOverride, desired, preserveExplicit = false }) {
     const inspection = config.inspect(key);
 
@@ -104,4 +148,4 @@ async function synchronizeSetting({ config, key, target, state, stateKey, inspec
     await state.update(stateKey, { originalValue, appliedValue: desired });
 }
 
-module.exports = { FONT_FAMILIES, WRAP_COLUMNS, synchronizeFontSettings };
+module.exports = { FONT_FAMILIES, WRAP_COLUMNS, CHAT_FONT_SETTINGS, synchronizeFontSettings, synchronizeChatSettings };

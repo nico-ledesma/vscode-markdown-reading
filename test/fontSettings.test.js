@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const manifest = require('../package.json');
-const { FONT_FAMILIES, WRAP_COLUMNS, synchronizeFontSettings } = require('../fontSettings');
+const { FONT_FAMILIES, WRAP_COLUMNS, synchronizeFontSettings, synchronizeChatSettings } = require('../fontSettings');
 
 function createState() {
     const values = new Map();
@@ -18,9 +18,10 @@ function createState() {
     };
 }
 
-function createHarness({ preference = {}, editor = {}, preview = {}, wrap = {}, hasWorkspace = true } = {}) {
+function createHarness({ preference = {}, applyToChat = {}, editor = {}, preview = {}, wrap = {}, chat = {}, hasWorkspace = true } = {}) {
     const writes = [];
     const scopes = { global: 1, workspace: 2 };
+    const chatSettings = { fontFamily: {}, fontSize: {}, 'editor.fontFamily': {}, ...chat };
 
     const vscode = {
         ConfigurationTarget: { Global: scopes.global, Workspace: scopes.workspace },
@@ -28,11 +29,14 @@ function createHarness({ preference = {}, editor = {}, preview = {}, wrap = {}, 
             workspaceFolders: hasWorkspace ? [{}] : undefined,
             getConfiguration(section, resourceScope) {
                 if (section === 'markdownComfort') {
-                    return { inspect: () => ({ ...preference }) };
+                    return { inspect: key => ({ ...(key === 'applyToChat' ? applyToChat : preference) }) };
                 }
 
                 const isEditor = section === 'editor';
                 const settingsFor = key => {
+                    if (section === 'chat') {
+                        return chatSettings[key];
+                    }
                     if (isEditor && key === 'wordWrapColumn') {
                         return wrap;
                     }
@@ -71,10 +75,13 @@ function createHarness({ preference = {}, editor = {}, preview = {}, wrap = {}, 
         editor,
         preview,
         wrap,
+        chat: chatSettings,
         preference,
+        applyToChat,
         writes,
         async synchronize() {
             await synchronizeFontSettings(vscode, context);
+            await synchronizeChatSettings(vscode, context);
         }
     };
 }
@@ -212,4 +219,81 @@ test('the Markdown Editor is the declarative default for .md files but not diffs
     assert.deepEqual(defaults['workbench.editorAssociations'], { '*.md': 'vscode.markdown.editor' });
     assert.deepEqual(defaults['workbench.diffEditorAssociations'], { '*.md': 'default' });
     assert.equal(defaults['workbench.editor.markdownDefaultEditorInAgentsWindow'], true);
+});
+
+test('chat styling is opt-in and follows the user font style when enabled', async () => {
+    const config = manifest.contributes.configuration.properties['markdownComfort.applyToChat'];
+    assert.equal(config.default, false);
+    const harness = createHarness({ hasWorkspace: false });
+    await harness.synchronize();
+    assert.equal(harness.writes.length, 0);
+
+    harness.applyToChat.globalValue = true;
+    await harness.synchronize();
+    assert.deepEqual(harness.chat, {
+        fontFamily: { globalValue: FONT_FAMILIES.serif },
+        fontSize: { globalValue: 17 },
+        'editor.fontFamily': { globalValue: "'Cascadia Mono', Menlo, 'DejaVu Sans Mono', monospace" }
+    });
+    await harness.synchronize();
+    assert.equal(harness.writes.length, 3, 'repeated activation must not rewrite chat settings');
+
+    harness.preference.globalValue = 'sans-serif';
+    await harness.synchronize();
+    assert.equal(harness.chat.fontFamily.globalValue, FONT_FAMILIES['sans-serif']);
+
+    harness.applyToChat.globalValue = false;
+    await harness.synchronize();
+    assert.deepEqual(harness.chat, { fontFamily: {}, fontSize: {}, 'editor.fontFamily': {} });
+    assert.equal(harness.editor.globalLanguageValue, FONT_FAMILIES['sans-serif']);
+});
+
+test('workspace chat styling can follow the workspace font without changing user chat styling', async () => {
+    const harness = createHarness({
+        preference: { globalValue: 'sans-serif', workspaceValue: 'serif' },
+        applyToChat: { globalValue: true, workspaceValue: true }
+    });
+    await harness.synchronize();
+    assert.equal(harness.chat.fontFamily.globalValue, FONT_FAMILIES['sans-serif']);
+    assert.equal(harness.chat.fontFamily.workspaceValue, FONT_FAMILIES.serif);
+    assert.equal(harness.chat.fontSize.workspaceValue, 17);
+
+    delete harness.applyToChat.workspaceValue;
+    await harness.synchronize();
+    assert.deepEqual(harness.chat.fontFamily, { globalValue: FONT_FAMILIES['sans-serif'] });
+    assert.deepEqual(harness.chat.fontSize, { globalValue: 17 });
+});
+
+test('explicit chat settings take precedence over the preset and survive disabling it', async () => {
+    const harness = createHarness({
+        preference: { globalValue: 'sans-serif' },
+        applyToChat: { workspaceValue: true },
+        chat: {
+            fontFamily: { globalValue: 'My chat font' },
+            'editor.fontFamily': { workspaceValue: 'My code font' }
+        }
+    });
+    await harness.synchronize();
+    assert.deepEqual(harness.chat.fontFamily, { globalValue: 'My chat font' });
+    assert.deepEqual(harness.chat['editor.fontFamily'], { workspaceValue: 'My code font' });
+    assert.deepEqual(harness.chat.fontSize, { workspaceValue: 17 });
+
+    harness.chat.fontSize.workspaceValue = 20;
+    await harness.synchronize();
+    harness.applyToChat.workspaceValue = false;
+    await harness.synchronize();
+    assert.deepEqual(harness.chat.fontSize, { workspaceValue: 20 });
+});
+
+test('a new user chat setting takes precedence over a managed workspace value', async () => {
+    const harness = createHarness({
+        preference: { globalValue: 'sans-serif' },
+        applyToChat: { workspaceValue: true }
+    });
+    await harness.synchronize();
+    assert.deepEqual(harness.chat.fontFamily, { workspaceValue: FONT_FAMILIES['sans-serif'] });
+
+    harness.chat.fontFamily.globalValue = 'My chat font';
+    await harness.synchronize();
+    assert.deepEqual(harness.chat.fontFamily, { globalValue: 'My chat font' });
 });

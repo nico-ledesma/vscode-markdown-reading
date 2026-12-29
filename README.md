@@ -27,7 +27,7 @@ Install **Markdown Comfort** from the VS Code Extensions view or run:
 code --install-extension nico-ledesma.markdown-comfort
 ```
 
-Version 1.2.0 requires VS Code 1.131 or newer, which introduced the experimental Markdown Editor. Open any `.md` file to use that editor. Select **Text Editor** from the editor-type dropdown or run **View: Reopen Editor With...** to switch to the raw Markdown source. Press `Ctrl+Shift+V` (Windows/Linux) or `Cmd+Shift+V` (macOS) from the text editor to open the built-in Markdown preview.
+Markdown Comfort requires VS Code 1.131 or newer, which introduced the experimental Markdown Editor. Open any `.md` file to use that editor. Select **Text Editor** from the editor-type dropdown or run **View: Reopen Editor With...** to switch to the raw Markdown source. Press `Ctrl+Shift+V` (Windows/Linux) or `Cmd+Shift+V` (macOS) from the text editor to open the built-in Markdown preview.
 
 ## Customization
 
@@ -101,7 +101,7 @@ To build and test a VSIX locally (Node.js 22+):
 ```sh
 node --test
 npx --yes @vscode/vsce@4.1.1 package --no-dependencies
-code --install-extension markdown-comfort-1.2.0.vsix
+code --install-extension markdown-comfort-1.3.0.vsix
 ```
 
 Reload VS Code after installing. Verify that a newly opened `.md` file opens in the Markdown Editor, that switching to the text editor respects the chosen font and wrapping width, that the preview still renders correctly, and that non-Markdown files remain unchanged.

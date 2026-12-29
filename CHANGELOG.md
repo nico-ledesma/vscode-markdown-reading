@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Add opt-in Copilot Chat typography with the selected prose font, 17 px text, and monospace fenced code blocks. Explicit chat settings take precedence.
+- Add cross-platform serif, sans-serif, and monospace font fallbacks for Windows, macOS, and Linux.
+
 ## 1.2.0
 
 - Approximate an 800px source reading width using advanced, bounded wrapping calibrated for each font style, while preserving explicit wrap-column settings.
